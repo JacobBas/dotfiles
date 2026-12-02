@@ -1,0 +1,53 @@
+# =============================================================================
+# ~/.zshrc  (symlinked from ~/dotfiles/zsh/zshrc by init_config.sh)
+# =============================================================================
+# This file is committed, so it must never contain tokens or keys.
+#   - Secrets go in ~/.config/zsh/secrets.zsh (template: zsh/secrets.example.zsh)
+#   - Machine-only tweaks go in ~/.zshrc.local
+# Both are sourced at the end and are never committed.
+# Homebrew's shellenv is set up in ~/.zprofile, before this file runs.
+# =============================================================================
+
+# --- oh-my-zsh ---------------------------------------------------------------
+# bootstrap.sh installs oh-my-zsh and clones the two custom plugins below.
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME="robbyrussell"
+HYPHEN_INSENSITIVE="true"
+COMPLETION_WAITING_DOTS="true"
+plugins=(
+    git
+    brew
+    zsh-autosuggestions
+    zsh-syntax-highlighting
+)
+[[ -r "$ZSH/oh-my-zsh.sh" ]] && source "$ZSH/oh-my-zsh.sh"
+
+# --- PATH --------------------------------------------------------------------
+# User-level bins first, then Homebrew (from .zprofile). /usr/local/bin is only
+# appended, for Docker Desktop's CLI links; on the old Intel-era setup it was
+# prepended, which let x86 binaries shadow the arm64 Homebrew ones.
+export PATH="$HOME/.local/bin:$PATH:/usr/local/bin"
+
+# psql & friends: libpq is keg-only, so its bin/ is not linked by default.
+if [[ -d /opt/homebrew/opt/libpq/bin ]]; then
+    export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
+fi
+
+# --- Go ----------------------------------------------------------------------
+# GOPATH defaults to ~/go; set it explicitly instead of shelling out to
+# `go env` on every prompt start. Private module orgs (GOPRIVATE) are
+# employer-specific, so set them in ~/.zshrc.local.
+export GOPATH="$HOME/go"
+export PATH="$PATH:$GOPATH/bin"
+
+# Node comes from Homebrew's `node`; Python interpreters from `uv python`.
+
+# --- Aliases -----------------------------------------------------------------
+alias lg="lazygit"
+
+# --- Private, uncommitted config ---------------------------------------------
+# Secrets: tokens and keys exported as env vars (see zsh/secrets.example.zsh).
+[[ -r "$HOME/.config/zsh/secrets.zsh" ]] && source "$HOME/.config/zsh/secrets.zsh"
+# Anything specific to this one machine, including work settings
+# (GOPRIVATE, company aliases, extra PATH entries).
+[[ -r "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"

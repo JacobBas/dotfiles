@@ -1,0 +1,46 @@
+{
+  "effortLevel": "xhigh",
+  "enabledPlugins": {},
+  "extraKnownMarketplaces": {},
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "command": "~/.claude/scripts/notify-turn-ended.sh 2>/dev/null || true",
+            "timeout": 10,
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  },
+  "model": "opus[1m]",
+  "permissions": {
+    "allow": [
+      "Bash(git pull *)",
+      "Bash(git merge *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git fetch *)",
+      "Bash(git switch *)",
+      "Bash(mkdir -p *)",
+      "Bash(make build)",
+      "Bash(make re-build)",
+      "Bash(gh run view *)",
+      "Bash(gh run list *)",
+      "Bash(gh run rerun *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr checks *)"
+    ]
+  },
+  "prefersReducedMotion": true,
+  "showThinkingSummaries": true,
+  "statusLine": {
+    "command": "~/.claude/scripts/statusline.sh",
+    "type": "command"
+  },
+  "theme": "dark"
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "GH PR Create"
+  short_description: "Help with GH PR creation workflows"
+  default_prompt: "Use $gh-pr-create to draft and open a GitHub PR via gh while following .github templates."

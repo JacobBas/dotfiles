@@ -3,7 +3,8 @@
 # =============================================================================
 # DOTFILES SETUP SCRIPT
 # =============================================================================
-# This script sets up symbolic links for Neovim, WezTerm, and Ghostty configurations
+# This script sets up symbolic links for Neovim, Ghostty, shell, git, ssh,
+# Claude Code and Codex configuration
 # on Unix systems (macOS and Linux)
 
 set -e  # Exit on any error
@@ -113,30 +114,6 @@ setup_neovim() {
     fi
 }
 
-# Function to setup WezTerm configuration
-setup_wezterm() {
-    print_status "Setting up WezTerm configuration..."
-    
-    local wezterm_source="$PWD/wezterm"
-    local wezterm_target="$HOME/.config/wezterm"
-    
-    if [[ ! -d "$wezterm_source" ]]; then
-        print_warning "WezTerm configuration directory not found: $wezterm_source"
-        print_status "Skipping WezTerm setup..."
-        return 0
-    fi
-    
-    create_symlink "$wezterm_source" "$wezterm_target"
-    
-    # Check if WezTerm is installed
-    if ! command -v wezterm &> /dev/null; then
-        print_warning "WezTerm is not installed. You can install it from:"
-        echo "  https://wezfurlong.org/wezterm/install/"
-    else
-        print_success "WezTerm configuration setup complete"
-    fi
-}
-
 # Function to setup Ghostty configuration
 setup_ghostty() {
     print_status "Setting up Ghostty configuration..."
@@ -160,28 +137,106 @@ setup_ghostty() {
     fi
 }
 
-# Function to setup optional XDG configuration directories
-setup_optional_config() {
-    local name="$1"
-    local source="$PWD/$name"
-    local target="$HOME/.config/$name"
+# -----------------------------------------------------------------------------
+# Home-directory dotfiles and AI-tool config
+# -----------------------------------------------------------------------------
+# Every pair below is "<path in repo>|<path in $HOME>". They are recorded in
+# LINKED_PAIRS so verify_setup can check every link this script made.
+LINKED_PAIRS=()
 
-    print_status "Setting up $name configuration..."
+link_pair() {
+    local source="$PWD/$1"
+    local target="$2"
 
-    if [[ ! -d "$source" ]]; then
-        print_status "$name configuration directory not found; skipping..."
+    if [[ ! -e "$source" ]]; then
+        print_warning "Missing in repo, skipping: $1"
         return 0
     fi
 
     create_symlink "$source" "$target"
+    LINKED_PAIRS+=("$source|$target")
 }
 
-setup_kitty() {
-    setup_optional_config "kitty"
+# Copy a template to a private, uncommitted file only if that file is absent,
+# so re-running never overwrites real secrets.
+seed_private_file() {
+    local template="$PWD/$1"
+    local target="$2"
+
+    if [[ -e "$target" ]]; then
+        print_success "Keeping existing $target"
+        return 0
+    fi
+
+    mkdir -p "$(dirname "$target")"
+    cp "$template" "$target"
+    chmod 600 "$target"
+    print_warning "Created $target from template; fill in its values"
 }
 
-setup_helix() {
-    setup_optional_config "helix"
+setup_shell() {
+    print_status "Setting up zsh configuration..."
+    link_pair "zsh/zshrc" "$HOME/.zshrc"
+    link_pair "zsh/zprofile" "$HOME/.zprofile"
+    seed_private_file "zsh/secrets.example.zsh" "$HOME/.config/zsh/secrets.zsh"
+}
+
+setup_git() {
+    print_status "Setting up git configuration..."
+    link_pair "git/gitconfig" "$HOME/.gitconfig"
+    link_pair "git/ignore" "$HOME/.config/git/ignore"
+    seed_private_file "git/gitconfig.local.example" "$HOME/.gitconfig.local"
+}
+
+setup_ssh() {
+    print_status "Setting up ssh configuration..."
+    # ssh refuses configs in group/world-writable dirs; keys are never in this repo.
+    mkdir -p "$HOME/.ssh"
+    chmod 700 "$HOME/.ssh"
+    link_pair "ssh/config" "$HOME/.ssh/config"
+}
+
+setup_claude() {
+    print_status "Setting up Claude Code configuration..."
+    # Individual files/dirs are linked, never ~/.claude itself: that directory
+    # also holds sessions, history, caches and app-synced skills.
+    link_pair "claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+    link_pair "claude/settings.json" "$HOME/.claude/settings.json"
+    link_pair "claude/agents" "$HOME/.claude/agents"
+    link_pair "claude/scripts" "$HOME/.claude/scripts"
+    link_pair "claude/local-plugins" "$HOME/.claude/local-plugins"
+
+    # claude/skills/ (Claude-only) may not exist; the -d check skips the glob.
+    local skill
+    for skill in "$PWD"/claude/skills/* "$PWD"/ai/skills/*; do
+        [[ -d "$skill" ]] || continue
+        link_pair "${skill#$PWD/}" "$HOME/.claude/skills/$(basename "$skill")"
+    done
+}
+
+setup_codex() {
+    print_status "Setting up Codex configuration..."
+    link_pair "codex/AGENTS.md" "$HOME/.codex/AGENTS.md"
+    link_pair "codex/rules/default.rules" "$HOME/.codex/rules/default.rules"
+    link_pair "codex/scripts" "$HOME/.codex/scripts"
+
+    local skill
+    for skill in "$PWD"/ai/skills/*; do
+        [[ -d "$skill" ]] || continue
+        link_pair "${skill#$PWD/}" "$HOME/.codex/skills/$(basename "$skill")"
+    done
+
+    # Codex edits config.toml itself, so it is seeded once rather than linked.
+    # Codex does not expand "~", so substitute the real home directory.
+    local config="$HOME/.codex/config.toml"
+    if [[ -e "$config" ]]; then
+        print_success "Keeping existing $config (seed: codex/config.toml)"
+    else
+        mkdir -p "$HOME/.codex"
+        sed "s|\$HOME_DIR|$HOME|g" "$PWD/codex/config.toml" > "$config"
+        chmod 600 "$config"
+        print_success "Seeded $config from codex/config.toml"
+    fi
 }
 
 verify_symlink() {
@@ -217,13 +272,6 @@ verify_setup() {
         errors=$((errors + 1))
     fi
     
-    # Check WezTerm config (if exists)
-    if [[ -d "$PWD/wezterm" ]]; then
-        if ! verify_symlink "WezTerm" "$PWD/wezterm" "$HOME/.config/wezterm"; then
-            errors=$((errors + 1))
-        fi
-    fi
-
     # Check Ghostty config (if exists)
     if [[ -d "$PWD/ghostty" ]]; then
         if ! verify_symlink "Ghostty" "$PWD/ghostty" "$HOME/.config/ghostty"; then
@@ -231,20 +279,14 @@ verify_setup() {
         fi
     fi
     
-    # Check Kitty config (if exists)
-    if [[ -d "$PWD/kitty" ]]; then
-        if ! verify_symlink "Kitty" "$PWD/kitty" "$HOME/.config/kitty"; then
+    # Check every home-directory link made by link_pair
+    local pair
+    for pair in "${LINKED_PAIRS[@]}"; do
+        if ! verify_symlink "${pair#*|}" "${pair%%|*}" "${pair#*|}"; then
             errors=$((errors + 1))
         fi
-    fi
-    
-    # Check Helix config (if exists)
-    if [[ -d "$PWD/helix" ]]; then
-        if ! verify_symlink "Helix" "$PWD/helix" "$HOME/.config/helix"; then
-            errors=$((errors + 1))
-        fi
-    fi
-    
+    done
+
     if [[ $errors -eq 0 ]]; then
         print_success "All configurations verified successfully!"
     else
@@ -260,6 +302,10 @@ main() {
     echo "=========================================="
     echo ""
     
+    # Run from the repo root wherever the script is invoked from, so every
+    # "$PWD/..." source path below points into this checkout.
+    cd "$(dirname "${BASH_SOURCE[0]}")"
+
     # Ensure we're in the dotfiles directory
     if [[ ! -f "init_config.sh" ]]; then
         print_error "Please run this script from the dotfiles directory"
@@ -268,10 +314,12 @@ main() {
     
     # Setup configurations
     setup_neovim
-    setup_wezterm
     setup_ghostty
-    setup_kitty
-    setup_helix
+    setup_shell
+    setup_git
+    setup_ssh
+    setup_claude
+    setup_codex
 
     # Verify setup
     verify_setup
