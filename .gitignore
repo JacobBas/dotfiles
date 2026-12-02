@@ -1,3 +1,16 @@
 autoload/
 .netrwhist
 pack
+
+# --- Never commit secrets ---------------------------------------------------
+# Real values live outside the repo (~/.config/zsh/secrets.zsh,
+# ~/.gitconfig.local, ~/.ssh/id_*); these patterns catch accidental copies in.
+secrets.zsh
+*.local
+!*.local.example
+id_*
+*.pem
+*.dmg
+.env
+.env.*
+Brewfile.lock.json

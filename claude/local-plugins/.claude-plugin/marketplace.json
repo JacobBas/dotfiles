@@ -1,0 +1,7 @@
+{
+  "name": "jbas-local",
+  "owner": { "name": "Jacob Bas" },
+  "plugins": [
+    { "name": "chat-board", "source": "./chat-board", "description": "Every chat records its own status; /board shows all chats by priority and project" }
+  ]
+}

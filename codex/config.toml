@@ -1,0 +1,60 @@
+# =============================================================================
+# Seed for ~/.codex/config.toml
+# =============================================================================
+# Codex rewrites config.toml itself (project trust levels, model-migration
+# notices, app-managed MCP entries), so this file is NOT symlinked. On a new
+# machine init_config.sh copies it into place only if ~/.codex/config.toml does
+# not exist yet. Port preference changes back here by hand.
+#
+# Left out on purpose: per-project trust_level entries, the Codex app's
+# node_repl/computer-use MCP block and `notify` path (the app writes those on
+# first launch), and model_catalog_json (generate it with
+# `node ~/.codex/scripts/refresh-model-catalog.mjs`, then add
+# model_catalog_json = "~/.codex/models.json" back).
+# =============================================================================
+
+model = "gpt-5.6-luna"
+review_model = "gpt-5.2" # doesn't make sense to review with the same model writing it
+model_reasoning_effort = "xhigh"
+model_reasoning_summary = "detailed"
+model_verbosity = "high"
+personality = "pragmatic" # change via `/personality`
+
+check_for_update_on_startup = false
+sandbox_mode = "workspace-write"
+file_opener = "none"
+approvals_reviewer = "auto_review"
+approval_policy = "on-request"
+
+[shell_environment_policy]
+inherit = "core"
+ignore_default_excludes = false
+# Keep cloud credentials out of agent shells.
+exclude = ["AWS_*", "AZURE_*"]
+
+[features]
+undo = true
+multi_agent = true
+codex_git_commit = true
+js_repl = false
+
+[sandbox_workspace_write]
+network_access = true
+# Build caches Codex may write to inside the sandbox. Codex does not expand
+# "~" here, so init_config.sh replaces $HOME_DIR with the real home path when
+# it copies this seed.
+writable_roots = [
+  "$HOME_DIR/Library/Caches/go-build",
+  "$HOME_DIR/Library/Caches/golangci-lint",
+  "$HOME_DIR/go",
+  "$HOME_DIR/.cache/uv",
+]
+
+[tui]
+status_line = ["model-with-reasoning", "current-dir", "project-root", "git-branch", "context-remaining", "context-used"]
+
+# Work MCP servers (ticketing, search, observability) are employer-specific and
+# not kept here; add them on the machine that needs them with `codex mcp add`.
+
+[projects."$HOME_DIR/dotfiles"]
+trust_level = "trusted"

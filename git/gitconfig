@@ -1,0 +1,33 @@
+# ~/.gitconfig  (symlinked from ~/dotfiles/git/gitconfig by init_config.sh)
+# Committed, so no tokens here. Anything secret or machine-specific (token URL
+# rewrites, safe.directory entries, signing keys) goes in ~/.gitconfig.local,
+# which is included at the bottom and wins over these values.
+
+[init]
+	defaultBranch = main
+
+[user]
+	name = Jacob Bas
+	email = 98047408+JacobBas-Coalitioninc@users.noreply.github.com
+	# Refuse to commit with a guessed identity in repos that override nothing.
+	useConfigOnly = true
+
+# Clone/fetch GitHub over SSH even when given an https URL.
+[url "git@github.com:"]
+	insteadOf = https://github.com/
+
+# For anything that still talks https to GitHub, let the gh CLI supply the token
+# (run `gh auth login` once on a new machine). The empty helper line clears any
+# helper inherited from the system config first.
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential
+
+# Global ignores live in ~/.config/git/ignore (git's default excludesFile),
+# which init_config.sh links to ~/dotfiles/git/ignore.
+
+[include]
+	path = ~/.gitconfig.local

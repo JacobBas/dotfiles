@@ -1,0 +1,6 @@
+{
+  "name": "chat-board",
+  "version": "0.1.0",
+  "description": "POC: every chat records its own status; /board shows all chats by priority and project",
+  "types": "./types/index.d.ts"
+}

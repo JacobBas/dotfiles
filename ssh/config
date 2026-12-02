@@ -1,0 +1,21 @@
+# ~/.ssh/config  (symlinked from ~/dotfiles/ssh/config by init_config.sh)
+# Only host settings live here; keys are never committed (see README "Secrets").
+#
+# Work or machine-specific hosts (bastions, jump boxes) go in ~/.ssh/config.local,
+# which is not committed. The Include must stay above every Host block so its
+# entries apply globally; a missing file is ignored.
+Include ~/.ssh/config.local
+
+Host github.com
+    HostName github.com
+    User git
+    AddKeysToAgent yes
+    IdentityFile ~/.ssh/id_ed25519
+
+Host github-personal
+    HostName github.com
+    User git
+    AddKeysToAgent yes
+    IdentityFile ~/.ssh/id_ed25519_personal
+    IdentitiesOnly yes
+    UseKeychain yes
