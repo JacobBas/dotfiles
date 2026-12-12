@@ -1,7 +1,9 @@
 # Ghostty Configuration converted from WezTerm
 
-# ACME is intentionally a single light theme.
-theme = acme_light
+# Color scheme follows the macOS light/dark appearance.
+theme = light:Gruvbox Material Light,dark:Gruvbox Material Dark
+# ACME alternate (intentionally a single light theme):
+# theme = acme_light
 # Retro Green alternate:
 # theme = light:retro_green_light,dark:retro_green_dark
 

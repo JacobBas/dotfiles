@@ -196,7 +196,7 @@ A fast, native terminal emulator with:
 - **Performance**: GPU-accelerated rendering
 - **Customization**: Extensive configuration options
 - **Sessions**: Built-in session management
-- **Themes**: Custom ACME light theme and Retro Green alternates
+- **Themes**: Gruvbox Material light and dark color schemes (with custom ACME and Retro Green alternates)
 - **Shortcuts**: Custom keybindings for productivity
 
 ### **Development Tools**
@@ -248,13 +248,13 @@ The leader is set to `<Space>` and provides access to most functionality.
 ## 🎨 Appearance
 
 ### **Neovim**
-- **Primary Colorscheme**: Custom ACME colorscheme with a simple pastel yellow workspace and blue accent
-- **Alternative**: Custom Retro Green with a lighter `#6d8240` green background
-- **Status Line**: Lualine with git integration and the ACME blue accent
+- **Primary Colorscheme**: Gruvbox Material following macOS light/dark appearance
+- **Alternatives**: Custom ACME light theme and Retro Green (`#6d8240` background)
+- **Status Line**: Lualine with git integration
 - **Highlights**: Custom syntax highlighting and diagnostics
 
 ### **Ghostty**
-- **Theme**: Uses the custom ACME light theme regardless of macOS appearance
+- **Theme**: Follows macOS light/dark appearance using `Gruvbox Material Light` and `Gruvbox Material Dark`
 - **Font**: Monospace with ligatures support
 - **Icons**: Nerd Fonts for file type icons
 
