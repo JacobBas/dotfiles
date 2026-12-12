@@ -13,9 +13,6 @@
 #   make brew-check  # show what is installed but missing from this file
 # =============================================================================
 
-# --- Taps --------------------------------------------------------------------
-tap "hashicorp/tap"           # terraform
-
 # --- Shell & core CLI --------------------------------------------------------
 brew "git"                    # newer than Apple's /usr/bin/git
 brew "neovim"
@@ -43,9 +40,6 @@ brew "libpq"                  # psql (keg-only; PATH set in zsh/zshrc)
 
 # --- Terminal & AI tools -----------------------------------------------------
 cask "ghostty"
-cask "claude"                 # Claude desktop app
-cask "claude-code"            # Claude Code CLI
-cask "codex"                  # Codex CLI (the Codex desktop app ships separately)
 
 # --- Fonts -------------------------------------------------------------------
 # Ghostty bundles Nerd Font symbols, so only the text font is needed.
